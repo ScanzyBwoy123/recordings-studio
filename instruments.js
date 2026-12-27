@@ -19,7 +19,7 @@ export function buildKeyboard(container,octave,voice,onNote){
  function bind(el,n){
   let release=null,released=false;
   el.addEventListener("pointerdown",async e=>{
-   e.preventDefault();released=false;el.classList.add("pressed");
+   e.preventDefault();released=false;try{el.setPointerCapture(e.pointerId)}catch{}el.classList.add("pressed");
    try{const stop=await onNote(n,Number(octave),voice);if(typeof stop==="function"){if(released)stop();else release=stop}}
    catch(error){console.error(error)}
   });

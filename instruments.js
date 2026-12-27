@@ -6,7 +6,7 @@ export function playNote(note,octave,voice="piano"){
  if(voice==="emotional")return startEmotionalPianoNote(f);
  if(voice==="bass")playTone(f/2,{type:"triangle",duration:.65,volume:.3});
  else if(voice==="synth")playTone(f,{type:"sawtooth",duration:.5,volume:.13});
- else if(voice==="electric"){playTone(f,{type:"triangle",duration:.5,volume:.2});playTone(f*2,{type:"sine",duration:.25,volume:.035})}
+ else if(voice==="electric"){playTone(f,{type:"triangle",duration:.5,volume:.2});playTone(f*2,{type:"sine",duration:.25,volume:.035})}\n else if(voice==="guitar"){playTone(f,{type:"triangle",duration:.85,volume:.22});playTone(f*2.01,{type:"sine",duration:.35,volume:.035})}\n else if(voice==="strings"){playTone(f,{type:"sawtooth",duration:1.1,volume:.075});playTone(f*1.003,{type:"triangle",duration:1.05,volume:.06})}\n else if(voice==="organ"){playTone(f,{type:"sine",duration:.8,volume:.15});playTone(f*2,{type:"sine",duration:.8,volume:.08});playTone(f*3,{type:"sine",duration:.8,volume:.035})}
  else{playTone(f,{type:"triangle",duration:.75,volume:.22});playTone(f*2,{type:"sine",duration:.35,volume:.045})}
 }
 export function buildKeyboard(container,octave,voice,onNote){

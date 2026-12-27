@@ -8,7 +8,7 @@ import {formatTime} from "./mixer.js";
 const $=id=>document.getElementById(id);
 const state={pattern:createPattern(),mode:"audio",playing:false,step:0,timer:null,projectName:"Untitled session",recordingUrl:null};
 const toast=message=>{const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2400)};
-async function ensureAudio(){try{await initAudio();$("audioStatus").textContent="● AUDIO ENGINE READY"}catch(e){toast(e.message);throw e}}
+async function ensureAudio(){try{await initAudio();refreshEffects();$("audioStatus").textContent="● AUDIO ENGINE READY"}catch(e){toast(e.message);throw e}}
 function openPanel(name){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));}
 document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.go)));
@@ -29,7 +29,7 @@ function stopPlayback(){state.playing=false;clearInterval(state.timer);state.tim
 async function startPlayback(){if(state.playing){stopPlayback();return}await ensureAudio();state.playing=true;state.step=0;$("playAll").textContent="Ⅱ Pause";const tick=()=>{triggerStep(state.pattern,state.step);renderSequencer($("sequencer"),state.pattern,(r,c)=>{state.pattern[r][c]=!state.pattern[r][c];drawBeat()},state.step);state.step=(state.step+1)%16};tick();const bpm=Math.max(40,Math.min(240,+$("bpm").value||100));state.timer=setInterval(tick,60000/bpm/4)}
 $("playAll").addEventListener("click",()=>startPlayback().catch(e=>toast(e.message)));
 $("stopAll").addEventListener("click",stopPlayback);
-bindEffects();
+const refreshEffects=bindEffects();
 let recorderMode="audio",lastRecording=null;
 const recorder=new StudioRecorder((seconds,status)=>{$("recordTimer").textContent=formatTime(seconds);$("recordHint").textContent=status==="paused"?"Paused":status==="recording"?"Recording in progress": "Recording finished";$("recordLight").classList.toggle("recording",status==="recording");$("recordPause").textContent=status==="paused"?"▶ Resume":"Ⅱ Pause"},(blob,mode)=>{lastRecording=blob;if(state.recordingUrl)URL.revokeObjectURL(state.recordingUrl);state.recordingUrl=URL.createObjectURL(blob);const url=state.recordingUrl;const ext=blob.type.includes("mp4")?"mp4":"webm";$("recordingResult").innerHTML="";const media=mode==="video"?document.createElement("video"):document.createElement("audio");media.controls=true;media.src=url;if(mode==="video")media.style.maxWidth="100%";const link=document.createElement("a");link.href=url;link.download="recording-"+Date.now()+"."+ext;link.textContent="Download recording";link.className="btn btn-primary";link.style.display="inline-block";link.style.marginTop="12px";$("recordingResult").append(media,document.createElement("br"),link);toast("Recording ready to play or download.")});
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{recorderMode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));$("recordHint").textContent=recorderMode==="video"?"Video recording selected":"Audio recording selected"}));

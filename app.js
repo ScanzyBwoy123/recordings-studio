@@ -19,7 +19,7 @@ function loadPreset(name){const p=presets[name];if(!p)return;state.pattern=p.map
 $("beatStyle").addEventListener("change",e=>{if(e.target.value==="custom"){state.pattern=createPattern();drawBeat()}else loadPreset(e.target.value)});
 $("beatPattern").addEventListener("change",()=>{state.pattern=createPattern();drawBeat()});
 $("clearBeat").addEventListener("click",()=>{state.pattern=createPattern();$("beatStyle").value="custom";drawBeat()});
-const noteHandler=async(n,o,v)=>{await ensureAudio();playNote(n,o,v)};
+const noteHandler=async(n,o,v)=>{await ensureAudio();return playNote(n,o,v)};
 buildKeyboard($("keyboard"),$("octave").value,$("instrument").value,noteHandler);
 $("octave").addEventListener("change",()=>buildKeyboard($("keyboard"),$("octave").value,$("instrument").value,noteHandler));
 $("instrument").addEventListener("change",()=>buildKeyboard($("keyboard"),$("octave").value,$("instrument").value,noteHandler));

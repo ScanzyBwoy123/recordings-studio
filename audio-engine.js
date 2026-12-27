@@ -9,3 +9,29 @@ export function setEcho(on,time,fb,mix){if(!ctx)return;delay.delayTime.setTarget
 export function setReverb(on,size,mix){if(!ctx)return;reverbGain.gain.setTargetAtTime(on?mix/100:0,ctx.currentTime,.02);reverbDry.gain.setTargetAtTime(1,ctx.currentTime,.02);if(on&&convolver.buffer.duration!==size/30)convolver.buffer=makeImpulse(ctx,.6+size/35,2.2)}
 export function playTone(freq,{type="sine",duration=.45,volume=.18,detune=0}={}){if(!ctx)return;const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,now);osc.detune.value=detune;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.001,volume),now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(window.__studioInput);osc.start(now);osc.stop(now+duration+.04)}
 export function playDrum(kind){if(!ctx)return;const now=ctx.currentTime;const osc=ctx.createOscillator(),gain=ctx.createGain();if(kind==="kick"){osc.type="sine";osc.frequency.setValueAtTime(145,now);osc.frequency.exponentialRampToValueAtTime(42,now+.16);gain.gain.setValueAtTime(.9,now);gain.gain.exponentialRampToValueAtTime(.001,now+.22);osc.connect(gain);gain.connect(window.__studioInput);osc.start();osc.stop(now+.23)}else{const buffer=ctx.createBuffer(1,ctx.sampleRate*.16,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;const src=ctx.createBufferSource();src.buffer=buffer;const filter=ctx.createBiquadFilter();filter.type=kind==="hat"?"highpass":"bandpass";filter.frequency.value=kind==="hat"?7500:kind==="snare"?1800:900;gain.gain.setValueAtTime(kind==="hat"?.22:.45,now);gain.gain.exponentialRampToValueAtTime(.001,now+(kind==="hat"?.045:.13));src.connect(filter);filter.connect(gain);gain.connect(window.__studioInput);src.start(now);src.stop(now+.17)}}
+
+export function startEmotionalPianoNote(freq){
+  if(!ctx)return ()=>{};
+  const now=ctx.currentTime, voices=[];
+  const partials=[{ratio:1,level:.22,type:"triangle"},{ratio:2,level:.075,type:"sine"},{ratio:3,level:.025,type:"sine"}];
+  for(const part of partials){
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+    osc.type=part.type;osc.frequency.setValueAtTime(freq*part.ratio,now);
+    filter.type="lowpass";filter.frequency.value=part.ratio===1?5200:3600;
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(part.level,now+.045);
+    gain.gain.setTargetAtTime(part.level*.62,now+.12,.75);
+    osc.connect(filter);filter.connect(gain);gain.connect(window.__studioInput);
+    osc.start(now);voices.push({osc,gain});
+  }
+  let released=false;
+  return ()=>{
+    if(released)return;released=true;
+    const t=ctx.currentTime;
+    voices.forEach(({osc,gain})=>{
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setTargetAtTime(.0001,t,.48);
+      osc.stop(t+2.2);
+    });
+  };
+}

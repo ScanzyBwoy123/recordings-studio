@@ -1,12 +1,13 @@
 import {initAudio,playTone,setEcho,setReverb,setMaster,setDrumVolume} from "./audio-engine.js";
-import {buildKeyboard,playNote,noteFrequency} from "./instruments.js";
+import {buildKeyboard,playNote} from "./instruments.js";
 import {tracks,presets,createPattern,renderSequencer,triggerStep,triggerTrackStep} from "./beat-maker.js";
 import {bindEffects} from "./effects.js";
 import {StudioRecorder} from "./recorder.js";
 import {formatTime} from "./mixer.js";
 
 const $=id=>document.getElementById(id);
-const rollNotes=["C5","B4","A4","G4","F4","E4","D4","C4"];\nconst state={melody:Array.from({length:8},()=>Array(16).fill(false)),pattern:createPattern(),mode:"audio",playing:false,step:0,timer:null,projectName:"Untitled session",recordingUrl:null,arrangement:[],mutedTracks:[]};
+const rollNotes=["C5","B4","A4","G4","F4","E4","D4","C4"];
+const state={melody:Array.from({length:8},()=>Array(16).fill(false)),pattern:createPattern(),mode:"audio",playing:false,step:0,timer:null,projectName:"Untitled session",recordingUrl:null,arrangement:[],mutedTracks:[]};
 const toast=message=>{const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2400)};
 async function ensureAudio(){try{await initAudio();refreshEffects();$("audioStatus").textContent="● AUDIO ENGINE READY"}catch(e){toast(e.message);throw e}}
 function openPanel(name){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));}
@@ -85,7 +86,8 @@ function renderTrackLevels(){
  const root=$("trackLevels");root.innerHTML="";
  tracks.forEach(t=>{const row=document.createElement("label");row.className="track-level-row";const name=document.createElement("b");name.textContent=t.name;const range=document.createElement("input");range.type="range";range.min=0;range.max=100;range.value=100;range.addEventListener("input",()=>{setDrumVolume(t.kind,+range.value);value.textContent=range.value+"%"});const value=document.createElement("output");value.textContent="100%";row.append(name,range,value);root.append(row)})
 }
-\nfunction stopPlayback(){state.playing=false;clearInterval(state.timer);state.timer=null;state.step=0;$("playAll").textContent="▶ Play";drawBeat();renderArrangement()}
+
+function stopPlayback(){state.playing=false;clearInterval(state.timer);state.timer=null;state.step=0;$("playAll").textContent="▶ Play";drawBeat();renderArrangement()}
 async function startPlayback(){if(state.playing){stopPlayback();return}await ensureAudio();state.playing=true;state.step=0;$("playAll").textContent="■ Stop";const totalSteps=state.arrangement.length?state.arrangement.length*16:16;const tick=()=>{if(state.arrangement.length){const bar=Math.floor(state.step/16),step=state.step%16;tracks.forEach((track,r)=>{if(!state.mutedTracks.includes(r)&&state.arrangement[bar]?.[r]?.[step])triggerTrackStep(track.kind)});renderArrangement()}else{triggerStep(state.pattern,state.step);playMelodyStep(state.step);renderSequencer($("sequencer"),state.pattern,async(r,c)=>{try{await ensureAudio();triggerTrackStep(tracks[r].kind)}catch(e){toast(e.message)}state.pattern[r][c]=!state.pattern[r][c];drawBeat()},state.step)}state.step=(state.step+1)%totalSteps};tick();const bpm=Math.max(40,Math.min(240,+$("bpm").value||100));state.timer=setInterval(tick,60000/bpm/4)}
 $("playAll").addEventListener("click",()=>startPlayback().catch(e=>toast(e.message)));
 $("stopAll").addEventListener("click",stopPlayback);

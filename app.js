@@ -1,4 +1,4 @@
-import {initAudio,playTone,setEcho,setReverb,setMaster} from "./audio-engine.js";
+import {initAudio,playTone,setEcho,setReverb,setMaster,getRecordingAudioTrack} from "./audio-engine.js";
 import {buildKeyboard,playNote} from "./instruments.js";
 import {tracks,presets,createPattern,renderSequencer,triggerStep} from "./beat-maker.js";
 import {bindEffects} from "./effects.js";
@@ -33,7 +33,7 @@ const refreshEffects=bindEffects();
 let recorderMode="audio",lastRecording=null;
 const recorder=new StudioRecorder((seconds,status)=>{$("recordTimer").textContent=formatTime(seconds);$("recordHint").textContent=status==="paused"?"Paused":status==="recording"?"Recording in progress": "Recording finished";$("recordLight").classList.toggle("recording",status==="recording");$("recordPause").textContent=status==="paused"?"▶ Resume":"Ⅱ Pause"},(blob,mode)=>{lastRecording=blob;if(state.recordingUrl)URL.revokeObjectURL(state.recordingUrl);state.recordingUrl=URL.createObjectURL(blob);const url=state.recordingUrl;const ext=blob.type.includes("mp4")?"mp4":"webm";$("recordingResult").innerHTML="";const media=mode==="video"?document.createElement("video"):document.createElement("audio");media.controls=true;media.src=url;if(mode==="video")media.style.maxWidth="100%";const link=document.createElement("a");link.href=url;link.download="recording-"+Date.now()+"."+ext;link.textContent="Download recording";link.className="btn btn-primary";link.style.display="inline-block";link.style.marginTop="12px";$("recordingResult").append(media,document.createElement("br"),link);toast("Recording ready to play or download.")});
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{recorderMode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));$("recordHint").textContent=recorderMode==="video"?"Video recording selected":"Audio recording selected"}));
-$("recordStart").addEventListener("click",async()=>{try{await recorder.start(recorderMode,$("cameraPreview"));$("recordStart").disabled=true;$("recordPause").disabled=false;$("recordStop").disabled=false}catch(e){toast(e.message)}});
+$("recordStart").addEventListener("click",async()=>{try{await ensureAudio();await recorder.start(recorderMode,$("cameraPreview"));$("recordStart").disabled=true;$("recordPause").disabled=false;$("recordStop").disabled=false}catch(e){toast(e.message)}});
 $("recordPause").addEventListener("click",()=>recorder.pause());
 $("recordStop").addEventListener("click",()=>{recorder.stop();$("recordStart").disabled=false;$("recordPause").disabled=true;$("recordStop").disabled=true});
 const storageKey="recordingsStudioProjectsV1";

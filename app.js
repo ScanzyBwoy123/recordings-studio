@@ -1,4 +1,4 @@
-import {initAudio,playTone,setEcho,setReverb,setMaster,getRecordingAudioTrack} from "./audio-engine.js";
+import {initAudio,playTone,setEcho,setReverb,setMaster} from "./audio-engine.js";
 import {buildKeyboard,playNote} from "./instruments.js";
 import {tracks,presets,createPattern,renderSequencer,triggerStep} from "./beat-maker.js";
 import {bindEffects} from "./effects.js";

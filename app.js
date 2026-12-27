@@ -14,7 +14,7 @@ document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.go)));
 $("bpm").addEventListener("input",()=>{$("snapshotBpm").textContent=$("bpm").value||100});
 function updateBeatCount(){const count=state.pattern.flat().filter(Boolean).length;$("beatCount").textContent=count+" steps active";$("snapshotSteps").textContent=count+" active steps"}
-function drawBeat(){renderSequencer($("sequencer"),state.pattern,(r,c)=>{state.pattern[r][c]=!state.pattern[r][c];drawBeat()});updateBeatCount()}
+function drawBeat(){renderSequencer($("sequencer"),state.pattern,async(r,c)=>{try{await ensureAudio();triggerTrackStep(tracks[r].kind)}catch(e){toast(e.message)}state.pattern[r][c]=!state.pattern[r][c];drawBeat()});updateBeatCount()}
 function loadPreset(name){const p=presets[name];if(!p)return;state.pattern=p.map(row=>row.map(Boolean));drawBeat()}
 $("beatStyle").addEventListener("change",e=>{if(e.target.value==="custom"){state.pattern=createPattern();drawBeat()}else loadPreset(e.target.value)});
 $("beatPattern").addEventListener("change",()=>{state.pattern=createPattern();drawBeat()});
@@ -55,7 +55,7 @@ $("addArrangementBar").addEventListener("click",()=>{state.arrangement.push(stat
 $("clearArrangement").addEventListener("click",()=>{state.arrangement=[];renderArrangement();toast("Arrangement cleared.")});
 
 function stopPlayback(){state.playing=false;clearInterval(state.timer);state.timer=null;state.step=0;$("playAll").textContent="▶ Play";drawBeat();renderArrangement()}
-async function startPlayback(){if(state.playing){stopPlayback();return}await ensureAudio();state.playing=true;state.step=0;$("playAll").textContent="■ Stop";const totalSteps=state.arrangement.length?state.arrangement.length*16:16;const tick=()=>{if(state.arrangement.length){const bar=Math.floor(state.step/16),step=state.step%16;tracks.forEach((track,r)=>{if(!state.mutedTracks.includes(r)&&state.arrangement[bar]?.[r]?.[step])triggerTrackStep(track.kind)});renderArrangement()}else{triggerStep(state.pattern,state.step);renderSequencer($("sequencer"),state.pattern,(r,c)=>{state.pattern[r][c]=!state.pattern[r][c];drawBeat()},state.step)}state.step=(state.step+1)%totalSteps};tick();const bpm=Math.max(40,Math.min(240,+$("bpm").value||100));state.timer=setInterval(tick,60000/bpm/4)}
+async function startPlayback(){if(state.playing){stopPlayback();return}await ensureAudio();state.playing=true;state.step=0;$("playAll").textContent="■ Stop";const totalSteps=state.arrangement.length?state.arrangement.length*16:16;const tick=()=>{if(state.arrangement.length){const bar=Math.floor(state.step/16),step=state.step%16;tracks.forEach((track,r)=>{if(!state.mutedTracks.includes(r)&&state.arrangement[bar]?.[r]?.[step])triggerTrackStep(track.kind)});renderArrangement()}else{triggerStep(state.pattern,state.step);renderSequencer($("sequencer"),state.pattern,async(r,c)=>{try{await ensureAudio();triggerTrackStep(tracks[r].kind)}catch(e){toast(e.message)}state.pattern[r][c]=!state.pattern[r][c];drawBeat()},state.step)}state.step=(state.step+1)%totalSteps};tick();const bpm=Math.max(40,Math.min(240,+$("bpm").value||100));state.timer=setInterval(tick,60000/bpm/4)}
 $("playAll").addEventListener("click",()=>startPlayback().catch(e=>toast(e.message)));
 $("stopAll").addEventListener("click",stopPlayback);
 const refreshEffects=bindEffects();

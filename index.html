@@ -20,6 +20,7 @@
       <button class="nav-item active" data-panel="studio">▦ <span>Studio</span></button>
       <button class="nav-item" data-panel="instruments">♬ <span>Instruments</span></button>
       <button class="nav-item" data-panel="beats">▥ <span>Beat maker</span></button>
+      <button class="nav-item" data-panel="arrangement">▤ <span>Arrangement</span></button>
       <button class="nav-item" data-panel="recorder">● <span>Recording</span></button>
       <button class="nav-item" data-panel="mixer">☷ <span>Mixer & effects</span></button>
       <div class="side-label library-label">LIBRARY</div>
@@ -57,6 +58,11 @@
         <div class="section-heading"><div><span class="eyebrow">RHYTHM WORKSHOP</span><h2>Beat maker</h2><p class="muted">Create a rhythm by switching steps on and off.</p></div><button id="clearBeat" class="btn btn-outline">Clear pattern</button></div>
         <div class="surface beat-toolbar"><label>Style<select id="beatStyle"><option value="custom">Custom</option><option value="afro">Afrobeats</option><option value="reggae">Reggae</option><option value="dancehall">Dancehall</option><option value="hiphop">Hip-hop</option><option value="amapiano">Amapiano</option><option value="highlife">Highlife</option></select></label><label>Pattern<select id="beatPattern"><option value="1">Pattern 1</option><option value="2">Pattern 2</option></select></label><span id="beatCount" class="muted">0 steps active</span></div>
         <div class="surface sequencer" id="sequencer"></div>
+      </section>
+      <section class="panel" id="panel-arrangement">
+        <div class="section-heading"><div><span class="eyebrow">MULTITRACK WORKSPACE</span><h2>Arrangement</h2><p class="muted">Build a song from separate drum lanes and pattern clips.</p></div><span class="pill">16-STEP BARS</span></div>
+        <div class="surface arrangement-toolbar"><div><b id="arrangementLength">0 bars</b><small class="muted"> · Each bar is one 16-step pattern</small></div><div class="arrangement-actions"><button id="addArrangementBar" class="btn btn-primary">＋ Add current beat as bar</button><button id="clearArrangement" class="btn btn-outline">Clear</button></div></div>
+        <div class="surface timeline-surface"><div class="timeline-ruler"><span>TRACK / BAR</span><div id="timelineNumbers"></div></div><div id="arrangementTracks"></div><p class="muted small arrangement-help">Tap an active clip to remove it. Use M to mute a lane. Add bars from your current Beat maker pattern.</p></div>
       </section>
       <section class="panel" id="panel-recorder">
         <div class="section-heading"><div><span class="eyebrow">CAPTURE YOUR IDEAS</span><h2>Recording booth</h2><p class="muted">Record audio or video using your device.</p></div><span class="pill">DEVICE MEDIA</span></div>

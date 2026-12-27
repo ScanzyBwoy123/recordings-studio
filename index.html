@@ -20,6 +20,7 @@
       <button class="nav-item active" data-panel="studio">▦ <span>Studio</span></button>
       <button class="nav-item" data-panel="instruments">♬ <span>Instruments</span></button>
       <button class="nav-item" data-panel="beats">▥ <span>Beat maker</span></button>
+      <button class="nav-item" data-panel="piano-roll">▦ <span>Piano roll</span></button>
       <button class="nav-item" data-panel="arrangement">▤ <span>Arrangement</span></button>
       <button class="nav-item" data-panel="recorder">● <span>Recording</span></button>
       <button class="nav-item" data-panel="mixer">☷ <span>Mixer & effects</span></button>
@@ -51,13 +52,18 @@
       </section>
       <section class="panel" id="panel-instruments">
         <div class="section-heading"><div><span class="eyebrow">VIRTUAL INSTRUMENTS</span><h2>Keyboard</h2><p class="muted">Tap the keys to play notes. Audio starts after your first touch.</p></div><span class="pill">LIVE SOUND</span></div>
-        <div class="surface instrument-toolbar"><label>Sound<select id="instrument"><option value="piano">Soft piano</option><option value="emotional">Emotional piano · sustained</option><option value="electric">Electric keys</option><option value="synth">Synth lead</option><option value="bass">Bass</option></select></label><label>Octave<select id="octave"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label><span class="muted">Touch-friendly keyboard</span></div>
+        <div class="surface instrument-toolbar"><label>Sound<select id="instrument"><option value="piano">Soft piano</option><option value="emotional">Emotional piano · sustained</option><option value="electric">Electric keys</option><option value="synth">Synth lead</option><option value="bass">Bass</option><option value="guitar">Acoustic guitar</option><option value="strings">Warm strings</option><option value="organ">Reggae organ</option></select></label><label>Octave<select id="octave"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label><span class="muted">Touch-friendly keyboard</span></div>
         <div class="surface keyboard-wrap"><div class="keyboard" id="keyboard"></div><div class="keyboard-hint">C  D  E  F  G  A  B</div></div>
       </section>
       <section class="panel" id="panel-beats">
         <div class="section-heading"><div><span class="eyebrow">RHYTHM WORKSHOP</span><h2>Beat maker</h2><p class="muted">Create a rhythm by switching steps on and off.</p></div><button id="clearBeat" class="btn btn-outline">Clear pattern</button></div>
         <div class="surface beat-toolbar"><label>Style<select id="beatStyle"><option value="custom">Custom</option><option value="afro">Afrobeats</option><option value="reggae">Reggae</option><option value="dancehall">Dancehall</option><option value="hiphop">Hip-hop</option><option value="amapiano">Amapiano</option><option value="highlife">Highlife</option></select></label><label>Pattern<select id="beatPattern"><option value="1">Pattern 1</option><option value="2">Pattern 2</option></select></label><span id="beatCount" class="muted">0 steps active</span></div>
         <div class="surface sequencer" id="sequencer"></div>
+      </section>
+      <section class="panel" id="panel-piano-roll">
+        <div class="section-heading"><div><span class="eyebrow">MELODY WORKSHOP</span><h2>Piano roll</h2><p class="muted">Tap the grid to place notes, then play your melody with the beat.</p></div><span class="pill">16 STEPS</span></div>
+        <div class="surface piano-roll-toolbar"><label>Voice<select id="rollVoice"><option value="piano">Soft piano</option><option value="emotional">Emotional piano</option><option value="electric">Electric keys</option><option value="synth">Synth lead</option><option value="bass">Bass</option><option value="guitar">Acoustic guitar</option><option value="strings">Warm strings</option><option value="organ">Reggae organ</option></select></label><button id="clearRoll" class="btn btn-outline">Clear melody</button><button id="exportMidi" class="btn btn-primary">↓ Export MIDI</button></div>
+        <div class="surface"><div class="piano-roll" id="pianoRoll"></div><p class="muted small">Each column is a sixteenth note. The melody loops with your beat pattern.</p></div>
       </section>
       <section class="panel" id="panel-arrangement">
         <div class="section-heading"><div><span class="eyebrow">MULTITRACK WORKSPACE</span><h2>Arrangement</h2><p class="muted">Build a song from separate drum lanes and pattern clips.</p></div><span class="pill">16-STEP BARS</span></div>
@@ -71,7 +77,7 @@
       </section>
       <section class="panel" id="panel-mixer">
         <div class="section-heading"><div><span class="eyebrow">SOUND DESIGN</span><h2>Mixer & effects</h2><p class="muted">Shape the sound from your instruments and recordings.</p></div></div>
-        <div class="effect-grid">
+        <div class="surface track-mixer"><div class="section-heading"><div><h3>Track levels</h3><p class="muted">Balance the drum lanes independently.</p></div></div><div id="trackLevels"></div></div><div class="effect-grid">
           <div class="surface effect-card"><div class="effect-head"><div><span class="effect-symbol">〰</span><h3>Echo / Delay</h3></div><label class="switch"><input id="echoOn" type="checkbox"><span></span></label></div><p class="muted small">Repeating echoes after each note.</p><label>Delay time <output id="delayOut">320 ms</output><input id="delayTime" type="range" min="80" max="900" value="320"></label><label>Feedback <output id="feedbackOut">35%</output><input id="feedback" type="range" min="0" max="85" value="35"></label><label>Wet mix <output id="echoMixOut">30%</output><input id="echoMix" type="range" min="0" max="100" value="30"></label></div>
           <div class="surface effect-card"><div class="effect-head"><div><span class="effect-symbol">◌</span><h3>Reverb</h3></div><label class="switch"><input id="reverbOn" type="checkbox"><span></span></label></div><p class="muted small">Add space and atmosphere.</p><label>Room size <output id="roomOut">45%</output><input id="roomSize" type="range" min="10" max="90" value="45"></label><label>Wet mix <output id="reverbMixOut">25%</output><input id="reverbMix" type="range" min="0" max="100" value="25"></label></div>
           <div class="surface effect-card"><div class="effect-head"><div><span class="effect-symbol">◒</span><h3>Master volume</h3></div><strong id="masterOut">80%</strong></div><input id="masterVolume" type="range" min="0" max="100" value="80"><p class="muted small">Controls instrument output.</p></div>

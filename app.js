@@ -1,12 +1,12 @@
-import {initAudio,playTone,setEcho,setReverb,setMaster} from "./audio-engine.js";
-import {buildKeyboard,playNote} from "./instruments.js";
+import {initAudio,playTone,setEcho,setReverb,setMaster,setDrumVolume} from "./audio-engine.js";
+import {buildKeyboard,playNote,noteFrequency} from "./instruments.js";
 import {tracks,presets,createPattern,renderSequencer,triggerStep,triggerTrackStep} from "./beat-maker.js";
 import {bindEffects} from "./effects.js";
 import {StudioRecorder} from "./recorder.js";
 import {formatTime} from "./mixer.js";
 
 const $=id=>document.getElementById(id);
-const state={pattern:createPattern(),mode:"audio",playing:false,step:0,timer:null,projectName:"Untitled session",recordingUrl:null,arrangement:[],mutedTracks:[]};
+const rollNotes=["C5","B4","A4","G4","F4","E4","D4","C4"];\nconst state={melody:Array.from({length:8},()=>Array(16).fill(false)),pattern:createPattern(),mode:"audio",playing:false,step:0,timer:null,projectName:"Untitled session",recordingUrl:null,arrangement:[],mutedTracks:[]};
 const toast=message=>{const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2400)};
 async function ensureAudio(){try{await initAudio();refreshEffects();$("audioStatus").textContent="● AUDIO ENGINE READY"}catch(e){toast(e.message);throw e}}
 function openPanel(name){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));}
@@ -54,8 +54,39 @@ function renderArrangement(){
 $("addArrangementBar").addEventListener("click",()=>{state.arrangement.push(state.pattern.map(row=>row.map(Boolean)));renderArrangement();toast("Current beat added as a new arrangement bar.")});
 $("clearArrangement").addEventListener("click",()=>{state.arrangement=[];renderArrangement();toast("Arrangement cleared.")});
 
-function stopPlayback(){state.playing=false;clearInterval(state.timer);state.timer=null;state.step=0;$("playAll").textContent="▶ Play";drawBeat();renderArrangement()}
-async function startPlayback(){if(state.playing){stopPlayback();return}await ensureAudio();state.playing=true;state.step=0;$("playAll").textContent="■ Stop";const totalSteps=state.arrangement.length?state.arrangement.length*16:16;const tick=()=>{if(state.arrangement.length){const bar=Math.floor(state.step/16),step=state.step%16;tracks.forEach((track,r)=>{if(!state.mutedTracks.includes(r)&&state.arrangement[bar]?.[r]?.[step])triggerTrackStep(track.kind)});renderArrangement()}else{triggerStep(state.pattern,state.step);renderSequencer($("sequencer"),state.pattern,async(r,c)=>{try{await ensureAudio();triggerTrackStep(tracks[r].kind)}catch(e){toast(e.message)}state.pattern[r][c]=!state.pattern[r][c];drawBeat()},state.step)}state.step=(state.step+1)%totalSteps};tick();const bpm=Math.max(40,Math.min(240,+$("bpm").value||100));state.timer=setInterval(tick,60000/bpm/4)}
+
+function renderPianoRoll(){
+ const root=$("pianoRoll");root.innerHTML="";
+ rollNotes.forEach((note,r)=>{
+  const row=document.createElement("div");row.className="roll-row";
+  const label=document.createElement("b");label.textContent=note;row.append(label);
+  state.melody[r].forEach((on,c)=>{
+   const cell=document.createElement("button");cell.className="roll-step"+(on?" on":"")+(c%4===0?" beat-mark":"");cell.setAttribute("aria-label",note+" step "+(c+1));
+   cell.onclick=()=>{state.melody[r][c]=!state.melody[r][c];cell.classList.toggle("on",state.melody[r][c]);if(state.melody[r][c]){ensureAudio().then(()=>playNote(note.slice(0,-1),+note.slice(-1),$("rollVoice").value)).catch(e=>toast(e.message))}};
+   row.append(cell)
+  });root.append(row)
+ })
+}
+function playMelodyStep(step){state.melody.forEach((row,r)=>{if(row[step]){const note=rollNotes[r];playNote(note.slice(0,-1),+note.slice(-1),$("rollVoice").value)}})}
+$("clearRoll").addEventListener("click",()=>{state.melody=state.melody.map(row=>row.map(()=>false));renderPianoRoll()});
+function exportMidi(){
+ const events=[];const ticksPerBeat=480;
+ state.melody.forEach((row,r)=>row.forEach((on,step)=>{if(on){const note=rollNotes[r],midi=12*(+note.slice(-1)+1)+["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"].indexOf(note.slice(0,-1));events.push({t:step*120,on:true,n:midi},{t:(step+1)*120,on:false,n:midi})}}));
+ events.sort((x,y)=>x.t-y.t||(x.on?1:-1));
+ const vlq=n=>{let b=n&127;while((n>>=7))b=(b<<8)|((n&127)|128);const out=[];while(true){out.push(b&255);if(b&128)b>>=8;else break}return out};
+ const bytes=[0,0xFF,0x51,3,7,0xA1,0x20];let last=0;
+ events.forEach(e=>{bytes.push(...vlq(e.t-last),e.on?0x90:0x80,e.n,e.on?92:0);last=e.t});
+ bytes.push(0,0xFF,0x2F,0);
+ const data=[0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,1,0xE0,0x4D,0x54,0x72,0x6B,(bytes.length>>>24)&255,(bytes.length>>>16)&255,(bytes.length>>>8)&255,bytes.length&255,...bytes];
+ const url=URL.createObjectURL(new Blob([new Uint8Array(data)],{type:"audio/midi"}));const link=document.createElement("a");link.href=url;link.download="recordings-studio-melody.mid";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("MIDI melody exported.")
+}
+$("exportMidi").addEventListener("click",exportMidi);
+function renderTrackLevels(){
+ const root=$("trackLevels");root.innerHTML="";
+ tracks.forEach(t=>{const row=document.createElement("label");row.className="track-level-row";const name=document.createElement("b");name.textContent=t.name;const range=document.createElement("input");range.type="range";range.min=0;range.max=100;range.value=100;range.addEventListener("input",()=>{setDrumVolume(t.kind,+range.value);value.textContent=range.value+"%"});const value=document.createElement("output");value.textContent="100%";row.append(name,range,value);root.append(row)})
+}
+\nfunction stopPlayback(){state.playing=false;clearInterval(state.timer);state.timer=null;state.step=0;$("playAll").textContent="▶ Play";drawBeat();renderArrangement()}
+async function startPlayback(){if(state.playing){stopPlayback();return}await ensureAudio();state.playing=true;state.step=0;$("playAll").textContent="■ Stop";const totalSteps=state.arrangement.length?state.arrangement.length*16:16;const tick=()=>{if(state.arrangement.length){const bar=Math.floor(state.step/16),step=state.step%16;tracks.forEach((track,r)=>{if(!state.mutedTracks.includes(r)&&state.arrangement[bar]?.[r]?.[step])triggerTrackStep(track.kind)});renderArrangement()}else{triggerStep(state.pattern,state.step);playMelodyStep(state.step);renderSequencer($("sequencer"),state.pattern,async(r,c)=>{try{await ensureAudio();triggerTrackStep(tracks[r].kind)}catch(e){toast(e.message)}state.pattern[r][c]=!state.pattern[r][c];drawBeat()},state.step)}state.step=(state.step+1)%totalSteps};tick();const bpm=Math.max(40,Math.min(240,+$("bpm").value||100));state.timer=setInterval(tick,60000/bpm/4)}
 $("playAll").addEventListener("click",()=>startPlayback().catch(e=>toast(e.message)));
 $("stopAll").addEventListener("click",stopPlayback);
 const refreshEffects=bindEffects();
@@ -71,5 +102,5 @@ function saveProject(){const list=projects();const project={id:Date.now(),name:s
 function renderProjects(){const el=$("projectList");el.innerHTML="";const list=projects();if(!list.length){el.textContent="No saved projects yet. Save your first session to see it here.";el.className="empty-state";return}el.className="project-list";list.forEach(p=>{const card=document.createElement("div");card.className="project-card";const name=document.createElement("b");name.textContent=p.name;const meta=document.createElement("small");meta.textContent=(p.bpm||100)+" BPM • "+new Date(p.updated).toLocaleString();const load=document.createElement("button");load.className="btn btn-outline";load.textContent="Load";load.onclick=()=>{state.projectName=p.name;$("snapshotName").textContent=p.name;$("bpm").value=p.bpm;$("snapshotBpm").textContent=p.bpm;state.pattern=p.pattern.map(row=>row.map(Boolean));drawBeat();openPanel("studio");toast("Project loaded.")};const remove=document.createElement("button");remove.className="btn btn-outline";remove.textContent="Delete";remove.onclick=()=>{localStorage.setItem(storageKey,JSON.stringify(projects().filter(x=>x.id!==p.id)));renderProjects()};card.append(name,meta,document.createElement("br"),load,remove);el.append(card)})}
 $("saveProject").addEventListener("click",saveProject);
 $("newProject").addEventListener("click",()=>{const name=prompt("Name your project","My new track");if(name?.trim()){state.projectName=name.trim();$("snapshotName").textContent=state.projectName;state.pattern=createPattern();$("bpm").value=100;$("snapshotBpm").textContent="100";drawBeat();openPanel("studio");toast("New session created.")}});
-drawBeat();renderProjects();renderArrangement();
+drawBeat();renderProjects();renderArrangement();renderPianoRoll();renderTrackLevels();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));

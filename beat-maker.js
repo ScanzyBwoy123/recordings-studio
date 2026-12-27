@@ -4,3 +4,5 @@ export const presets={afro:[[1,0,0,0,1,0,0,1,0,0,1,0,1,0,0,0],[0,0,1,0,0,0,1,0,0
 export function createPattern(){return tracks.map(()=>Array(16).fill(false))}
 export function renderSequencer(container,pattern,onToggle){container.innerHTML="";tracks.forEach((track,r)=>{const row=document.createElement("div");row.className="seq-row";const name=document.createElement("span");name.className="seq-name";name.textContent=track.name;row.append(name);pattern[r].forEach((on,c)=>{const b=document.createElement("button");b.className="step"+(on?" on":"");b.setAttribute("aria-label",track.name+" step "+(c+1));b.addEventListener("click",()=>onToggle(r,c));row.append(b)});container.append(row)})}
 export function triggerStep(pattern,step){tracks.forEach((t,r)=>{if(pattern[r][step])playDrum(t.kind)})}
+
+export function triggerTrackStep(kind){playDrum(kind)}

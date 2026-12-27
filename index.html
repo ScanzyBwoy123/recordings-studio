@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="Recordings Studio — create beats, play instruments, record and mix music.">
+  <title>Recordings Studio</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">♫</span><span>RECORDINGS <b>STUDIO</b><small>CREATE • RECORD • MIX</small></span></a>
+    <div class="top-actions"><span id="audioStatus" class="status">● AUDIO ENGINE IDLE</span><button id="saveProject" class="btn btn-outline">Save project</button></div>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-panel="studio">▦ <span>Studio</span></button>
+      <button class="nav-item" data-panel="instruments">♬ <span>Instruments</span></button>
+      <button class="nav-item" data-panel="beats">▥ <span>Beat maker</span></button>
+      <button class="nav-item" data-panel="recorder">● <span>Recording</span></button>
+      <button class="nav-item" data-panel="mixer">☷ <span>Mixer & effects</span></button>
+      <div class="side-label library-label">LIBRARY</div>
+      <button class="nav-item" data-panel="projects">▤ <span>My projects</span></button>
+      <div class="sidebar-note"><span class="live-dot"></span> Local studio<br><small>Your projects stay on this device.</small></div>
+    </aside>
+    <section class="main-content">
+      <section class="transport">
+        <div><span class="eyebrow">YOUR CREATIVE SPACE</span><h1>Music Studio</h1><p class="muted">Make a sound. Build a track. Create something yours.</p></div>
+        <div class="transport-controls">
+          <label class="bpm-control">BPM <input id="bpm" type="number" min="40" max="240" value="100"></label>
+          <button id="playAll" class="btn btn-primary">▶ Play</button>
+          <button id="stopAll" class="btn btn-outline">■ Stop</button>
+        </div>
+      </section>
+      <section class="panel active" id="panel-studio">
+        <div class="section-heading"><div><span class="eyebrow">OVERVIEW</span><h2>Start creating</h2></div><span class="pill">SESSION 01</span></div>
+        <div class="feature-grid">
+          <button class="feature-card" data-go="instruments"><span class="feature-icon purple">♬</span><b>Play instruments</b><small>Piano, synth and bass sounds</small><span class="card-arrow">↗</span></button>
+          <button class="feature-card" data-go="beats"><span class="feature-icon orange">▥</span><b>Build a beat</b><small>Drums, percussion and rhythm</small><span class="card-arrow">↗</span></button>
+          <button class="feature-card" data-go="recorder"><span class="feature-icon pink">●</span><b>Record audio / video</b><small>Capture vocals and ideas</small><span class="card-arrow">↗</span></button>
+          <button class="feature-card" data-go="mixer"><span class="feature-icon blue">☷</span><b>Mix your sound</b><small>Echo, reverb and track levels</small><span class="card-arrow">↗</span></button>
+        </div>
+        <div class="studio-grid">
+          <div class="surface"><div class="section-heading"><div><h3>Quick piano</h3><p class="muted">Tap a key to play</p></div><button class="text-btn" data-go="instruments">Open piano ↗</button></div><div class="mini-keys" id="miniKeys"></div></div>
+          <div class="surface"><div class="section-heading"><div><h3>Session snapshot</h3><p class="muted">Your current setup</p></div></div><div class="snapshot"><div><small>TEMPO</small><b><span id="snapshotBpm">100</span> BPM</b></div><div><small>BEAT PATTERN</small><b id="snapshotSteps">0 active steps</b></div><div><small>PROJECT</small><b id="snapshotName">Untitled session</b></div></div></div>
+        </div>
+      </section>
+      <section class="panel" id="panel-instruments">
+        <div class="section-heading"><div><span class="eyebrow">VIRTUAL INSTRUMENTS</span><h2>Keyboard</h2><p class="muted">Tap the keys to play notes. Audio starts after your first touch.</p></div><span class="pill">LIVE SOUND</span></div>
+        <div class="surface instrument-toolbar"><label>Sound<select id="instrument"><option value="piano">Soft piano</option><option value="electric">Electric keys</option><option value="synth">Synth lead</option><option value="bass">Bass</option></select></label><label>Octave<select id="octave"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label><span class="muted">Touch-friendly keyboard</span></div>
+        <div class="surface keyboard-wrap"><div class="keyboard" id="keyboard"></div><div class="keyboard-hint">C  D  E  F  G  A  B</div></div>
+      </section>
+      <section class="panel" id="panel-beats">
+        <div class="section-heading"><div><span class="eyebrow">RHYTHM WORKSHOP</span><h2>Beat maker</h2><p class="muted">Create a rhythm by switching steps on and off.</p></div><button id="clearBeat" class="btn btn-outline">Clear pattern</button></div>
+        <div class="surface beat-toolbar"><label>Style<select id="beatStyle"><option value="custom">Custom</option><option value="afro">Afrobeats</option><option value="reggae">Reggae</option><option value="dancehall">Dancehall</option><option value="hiphop">Hip-hop</option><option value="amapiano">Amapiano</option><option value="highlife">Highlife</option></select></label><label>Pattern<select id="beatPattern"><option value="1">Pattern 1</option><option value="2">Pattern 2</option></select></label><span id="beatCount" class="muted">0 steps active</span></div>
+        <div class="surface sequencer" id="sequencer"></div>
+      </section>
+      <section class="panel" id="panel-recorder">
+        <div class="section-heading"><div><span class="eyebrow">CAPTURE YOUR IDEAS</span><h2>Recording booth</h2><p class="muted">Record audio or video using your device.</p></div><span class="pill">DEVICE MEDIA</span></div>
+        <div class="surface recorder-box"><div class="record-type"><button class="type-btn active" data-mode="audio">🎙 Audio</button><button class="type-btn" data-mode="video">▣ Video</button></div><video id="cameraPreview" autoplay muted playsinline hidden></video><div class="record-display"><span class="record-light" id="recordLight"></span><strong id="recordTimer">00:00</strong><small id="recordHint">Ready to record</small></div><div class="record-controls"><button id="recordStart" class="btn btn-record">● Start recording</button><button id="recordPause" class="btn btn-outline" disabled>Ⅱ Pause</button><button id="recordStop" class="btn btn-outline" disabled>■ Finish</button></div><p class="muted small">Your browser will ask for microphone or camera permission. Recording format depends on browser support.</p></div>
+        <div class="surface"><h3>Latest recording</h3><div id="recordingResult" class="empty-state">Your finished recordings will appear here.</div></div>
+      </section>
+      <section class="panel" id="panel-mixer">
+        <div class="section-heading"><div><span class="eyebrow">SOUND DESIGN</span><h2>Mixer & effects</h2><p class="muted">Shape the sound from your instruments and recordings.</p></div></div>
+        <div class="effect-grid">
+          <div class="surface effect-card"><div class="effect-head"><div><span class="effect-symbol">〰</span><h3>Echo / Delay</h3></div><label class="switch"><input id="echoOn" type="checkbox"><span></span></label></div><p class="muted small">Repeating echoes after each note.</p><label>Delay time <output id="delayOut">320 ms</output><input id="delayTime" type="range" min="80" max="900" value="320"></label><label>Feedback <output id="feedbackOut">35%</output><input id="feedback" type="range" min="0" max="85" value="35"></label><label>Wet mix <output id="echoMixOut">30%</output><input id="echoMix" type="range" min="0" max="100" value="30"></label></div>
+          <div class="surface effect-card"><div class="effect-head"><div><span class="effect-symbol">◌</span><h3>Reverb</h3></div><label class="switch"><input id="reverbOn" type="checkbox"><span></span></label></div><p class="muted small">Add space and atmosphere.</p><label>Room size <output id="roomOut">45%</output><input id="roomSize" type="range" min="10" max="90" value="45"></label><label>Wet mix <output id="reverbMixOut">25%</output><input id="reverbMix" type="range" min="0" max="100" value="25"></label></div>
+          <div class="surface effect-card"><div class="effect-head"><div><span class="effect-symbol">◒</span><h3>Master volume</h3></div><strong id="masterOut">80%</strong></div><input id="masterVolume" type="range" min="0" max="100" value="80"><p class="muted small">Controls instrument output.</p></div>
+        </div>
+        <p class="muted small">Effects currently process live instrument audio. Multitrack effect routing and mastering tools are planned for later stages.</p>
+      </section>
+      <section class="panel" id="panel-projects"><div class="section-heading"><div><span class="eyebrow">YOUR LIBRARY</span><h2>My projects</h2><p class="muted">Projects are saved in this browser on this device.</p></div><button class="btn btn-primary" id="newProject">＋ New project</button></div><div id="projectList" class="project-list"></div></section>
+      <footer>RECORDINGS STUDIO <span>•</span> Make music your way.</footer>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

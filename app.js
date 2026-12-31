@@ -4,10 +4,11 @@ import {tracks,presets,createPattern,renderSequencer,triggerStep,triggerTrackSte
 import {bindEffects} from "./effects.js";
 import {StudioRecorder} from "./recorder.js";
 import {formatTime} from "./mixer.js";
+import {createAfroPopTemplate} from "./song-templates.js";
 
 const $=id=>document.getElementById(id);
 const rollNotes=["C5","B4","A4","G4","F4","E4","D4","C4"];
-const state={melody:Array.from({length:8},()=>Array(16).fill(false)),pattern:createPattern(),mode:"audio",playing:false,step:0,timer:null,projectName:"Untitled session",recordingUrl:null,arrangement:[],mutedTracks:[]};
+const state={melody:Array.from({length:8},()=>Array(16).fill(false)),pattern:createPattern(),mode:"audio",playing:false,step:0,timer:null,projectName:"Untitled session",recordingUrl:null,arrangement:[],mutedTracks:[],songTemplate:null};
 const toast=message=>{const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2400)};
 async function ensureAudio(){try{const audio=await initAudio();if(audio.state!=="running")await audio.resume();if(audio.state!=="running")throw new Error("Audio is still locked. Tap Enable sound and check your iPhone volume.");refreshEffects();$("audioStatus").textContent="● AUDIO ENGINE READY";$("enableSound").textContent="✓ Sound enabled";return audio}catch(e){$("audioStatus").textContent="● AUDIO LOCKED";toast(e.message);throw e}}
 $("enableSound").addEventListener("click",async()=>{try{const audio=await ensureAudio();const osc=audio.createOscillator(),gain=audio.createGain();gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.12,audio.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.32);osc.frequency.value=660;osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.34);toast("Sound is enabled. Tap a piano key to test.")}catch(e){toast("Sound could not start. Turn up your iPhone media volume and tap again.")}});
@@ -31,6 +32,16 @@ const miniNotes=["C","D","E","F","G","A","B"];
 miniNotes.forEach(n=>{const b=document.createElement("button");b.textContent=n;b.addEventListener("pointerdown",async()=>{await ensureAudio();playNote(n,4,"piano")});$("miniKeys").append(b)});
 
 // Multitrack arrangement: each bar stores an independent 16-step clip per drum lane.
+function loadAfroPopTemplate(){
+ state.songTemplate=createAfroPopTemplate();state.arrangement=[];
+ state.pattern=state.songTemplate.drums.slice(0,4).map(row=>row.slice(0,16));
+ state.melody=Array.from({length:8},()=>Array(16).fill(false));
+ $("bpm").value=99;$("snapshotBpm").textContent="99";$("beatStyle").value="custom";
+ drawBeat();renderArrangement();openPanel("arrangement");
+ toast("Afro-pop song loaded. Four bars are ready; press Play.");
+}
+$("loadAfroPop").addEventListener("click",loadAfroPopTemplate);
+
 function renderArrangement(){
   const bars=state.arrangement.length;
   $("arrangementLength").textContent=bars+" "+(bars===1?"bar":"bars");
@@ -91,7 +102,36 @@ function renderTrackLevels(){
 }
 
 function stopPlayback(){state.playing=false;clearInterval(state.timer);state.timer=null;state.step=0;$("playAll").textContent="▶ Play";drawBeat();renderArrangement()}
-async function startPlayback(){if(state.playing){stopPlayback();return}await ensureAudio();state.playing=true;state.step=0;$("playAll").textContent="■ Stop";const totalSteps=state.arrangement.length?state.arrangement.length*16:16;const tick=()=>{playMelodyStep(state.step%16);if(state.arrangement.length){const bar=Math.floor(state.step/16),step=state.step%16;tracks.forEach((track,r)=>{if(!state.mutedTracks.includes(r)&&state.arrangement[bar]?.[r]?.[step])triggerTrackStep(track.kind)});renderArrangement()}else{triggerStep(state.pattern,state.step);renderSequencer($("sequencer"),state.pattern,async(r,c)=>{try{await ensureAudio();triggerTrackStep(tracks[r].kind)}catch(e){toast(e.message)}state.pattern[r][c]=!state.pattern[r][c];drawBeat()},state.step)}state.step=(state.step+1)%totalSteps};tick();const bpm=Math.max(40,Math.min(240,+$("bpm").value||100));state.timer=setInterval(tick,60000/bpm/4)}
+async function startPlayback(){
+ if(state.playing){stopPlayback();return}
+ await ensureAudio();state.playing=true;state.step=0;$("playAll").textContent="■ Stop";
+ const totalSteps=state.songTemplate?64:(state.arrangement.length?state.arrangement.length*16:16);
+ const tick=()=>{
+  if(state.songTemplate){
+   const s=state.step;
+   Object.values(state.songTemplate.parts).forEach(part=>{
+    (part[s]||[]).forEach(event=>event.notes.forEach(([note,octave])=>playNote(note,octave,event.voice)));
+   });
+   tracks.forEach((track,r)=>{if(!state.mutedTracks.includes(r)&&state.songTemplate.drums[r][s])triggerTrackStep(track.kind)});
+   $("songStep").textContent="Bar "+(Math.floor(s/16)+1)+" · Step "+(s%16+1);
+  }else{
+   playMelodyStep(state.step%16);
+   if(state.arrangement.length){
+    const bar=Math.floor(state.step/16),step=state.step%16;
+    tracks.forEach((track,r)=>{if(!state.mutedTracks.includes(r)&&state.arrangement[bar]?.[r]?.[step])triggerTrackStep(track.kind)});
+    renderArrangement();
+   }else{
+    triggerStep(state.pattern,state.step);
+    renderSequencer($("sequencer"),state.pattern,async(r,c)=>{
+     try{await ensureAudio();triggerTrackStep(tracks[r].kind)}catch(e){toast(e.message)}
+     state.pattern[r][c]=!state.pattern[r][c];drawBeat();
+    },state.step);
+   }
+  }
+  state.step=(state.step+1)%totalSteps;
+ };
+ tick();const bpm=Math.max(40,Math.min(240,+$("bpm").value||100));state.timer=setInterval(tick,60000/bpm/4);
+}
 $("playAll").addEventListener("click",()=>startPlayback().catch(e=>toast(e.message)));
 $("stopAll").addEventListener("click",stopPlayback);
 const refreshEffects=bindEffects();

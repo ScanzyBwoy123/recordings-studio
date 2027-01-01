@@ -4,7 +4,7 @@ import {tracks,presets,createPattern,renderSequencer,triggerStep,triggerTrackSte
 import {bindEffects} from "./effects.js";
 import {StudioRecorder} from "./recorder.js";
 import {formatTime} from "./mixer.js";
-import {createAfroPopTemplate} from "./song-templates.js";
+import {createAfroPopTemplate,createSongTemplate} from "./song-templates.js";
 
 const $=id=>document.getElementById(id);
 const rollNotes=["C5","B4","A4","G4","F4","E4","D4","C4"];
@@ -32,16 +32,23 @@ const miniNotes=["C","D","E","F","G","A","B"];
 miniNotes.forEach(n=>{const b=document.createElement("button");b.textContent=n;b.addEventListener("pointerdown",async()=>{await ensureAudio();playNote(n,4,"piano")});$("miniKeys").append(b)});
 
 // Multitrack arrangement: each bar stores an independent 16-step clip per drum lane.
-function loadAfroPopTemplate(){
- state.songTemplate=createAfroPopTemplate();state.arrangement=[];
+function loadSongTemplate(style){
+ const labels={afropop:"Afro-pop",highlife:"Ghana highlife",reggae:"Reggae",gospel:"Gospel",amapiano:"Amapiano"};
+ state.songTemplate=createSongTemplate(style);state.arrangement=[];
  state.pattern=state.songTemplate.drums.slice(0,4).map(row=>row.slice(0,16));
  state.melody=Array.from({length:8},()=>Array(16).fill(false));
- $("bpm").value=99;$("snapshotBpm").textContent="99";$("beatStyle").value="custom";
+ $("bpm").value=state.songTemplate.bpm;$("snapshotBpm").textContent=String(state.songTemplate.bpm);$("beatStyle").value="custom";
  drawBeat();renderArrangement();openPanel("arrangement");
- toast("Afro-pop song loaded. Four bars are ready; press Play.");
+ $("songStep").textContent=labels[style]+" · 4 bars · "+state.songTemplate.bpm+" BPM";
+ toast(labels[style]+" arrangement loaded. Press Play to hear it.");
 }
+function loadAfroPopTemplate(){loadSongTemplate("afropop")}
 $("loadAfroPop").addEventListener("click",loadAfroPopTemplate);
 $("loadAfroPopArrangement").addEventListener("click",loadAfroPopTemplate);
+$("loadHighlifeArrangement").addEventListener("click",()=>loadSongTemplate("highlife"));
+$("loadReggaeArrangement").addEventListener("click",()=>loadSongTemplate("reggae"));
+$("loadGospelArrangement").addEventListener("click",()=>loadSongTemplate("gospel"));
+$("loadAmapianoArrangement").addEventListener("click",()=>loadSongTemplate("amapiano"));
 
 function renderArrangement(){
   const bars=state.arrangement.length;

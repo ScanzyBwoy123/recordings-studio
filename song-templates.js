@@ -50,7 +50,7 @@ export function createSongTemplate(style){
   settings.bass.forEach(s=>parts.bass[offset+s].push({voice:"bass",notes:bassNotes[bar]}));
   if(style==="highlife") [2,6,10,14].forEach((s,i)=>parts.pluck[offset+s].push({voice:"guitar",notes:[chordNotes[bar][0],chordNotes[bar][2]]}));
   if(style==="gospel") [0,8].forEach(s=>parts.pluck[offset+s].push({voice:"strings",notes:chordNotes[bar]}));
-  if(style==="amapiano") [3,7,11,15].forEach((s,i)=>parts.lead[offset+s].push({voice:"synth",notes:[melodyNotes[bar][i%4]]}));
+  if(style==="amapiano") [3,7,11,15].forEach((s,i)=>parts.lead[offset+s].push({voice:"synth",notes:[base.parts.melody[offset+(i%4)*4][0].notes[0]]}));
   [0,4,8,12].forEach((s,i)=>parts.melody[offset+s].push({voice:style==="reggae"?"organ":"piano",notes:[melodyNotes[bar][i%4]]}));
  }
  return {bpm:settings.bpm,key:settings.key,bars:4,parts,drums,style};

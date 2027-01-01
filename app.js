@@ -41,6 +41,7 @@ function loadAfroPopTemplate(){
  toast("Afro-pop song loaded. Four bars are ready; press Play.");
 }
 $("loadAfroPop").addEventListener("click",loadAfroPopTemplate);
+$("loadAfroPopArrangement").addEventListener("click",loadAfroPopTemplate);
 
 function renderArrangement(){
   const bars=state.arrangement.length;

@@ -69,7 +69,13 @@
       <section class="panel" id="panel-arrangement">
         <div class="section-heading"><div><span class="eyebrow">MULTITRACK WORKSPACE</span><h2>Arrangement</h2><p class="muted">Build a song from a ready-made musical arrangement or separate drum clips.</p></div><span class="pill">16-STEP BARS</span></div>
         
-        <div class="surface song-template-card"><div><span class="eyebrow">READY-MADE SONG</span><h3>Afro-pop starter arrangement</h3><p class="muted">Original 4-bar groove with piano chords, plucked guitar rhythm, bass, lead synth, melody and Afro-pop drums. Starts at 99 BPM in B minor.</p><small>Tap load to prepare the full arrangement.</small></div><button id="loadAfroPopArrangement" class="btn btn-primary">♫ Load Afro-pop song</button></div>
+        <div class="template-library"><div class="template-intro"><span class="eyebrow">READY-MADE SONG LIBRARY</span><h3>Choose a full musical starting point</h3><p class="muted">Four-bar original arrangements with drums, bass, chords and melodies. Load one, then customise it.</p></div><div class="template-grid">
+          <article class="template-tile"><b>Afro-pop</b><small>Bright guitar, piano and synth groove · 99 BPM</small><button id="loadAfroPopArrangement" class="btn btn-primary">Load Afro-pop</button></article>
+          <article class="template-tile"><b>Ghana highlife</b><small>Rolling guitar rhythm and lively percussion · 112 BPM</small><button id="loadHighlifeArrangement" class="btn btn-primary">Load highlife</button></article>
+          <article class="template-tile"><b>Reggae</b><small>Offbeat organ chords and relaxed bass · 82 BPM</small><button id="loadReggaeArrangement" class="btn btn-primary">Load reggae</button></article>
+          <article class="template-tile"><b>Gospel</b><small>Warm piano, strings and steady drums · 108 BPM</small><button id="loadGospelArrangement" class="btn btn-primary">Load gospel</button></article>
+          <article class="template-tile"><b>Amapiano</b><small>Syncopated log-style bass and synth · 112 BPM</small><button id="loadAmapianoArrangement" class="btn btn-primary">Load amapiano</button></article>
+        </div><small id="songStep">Ready to play · Choose a style</small></div>
         <div class="surface arrangement-toolbar"><div><b id="arrangementLength">0 bars</b><small class="muted"> · Each bar is one 16-step pattern</small></div><div class="arrangement-actions"><button id="addArrangementBar" class="btn btn-primary">＋ Add current beat as bar</button><button id="clearArrangement" class="btn btn-outline">Clear</button></div></div>
         <div class="surface timeline-surface"><div class="timeline-ruler"><span>TRACK / BAR</span><div id="timelineNumbers"></div></div><div id="arrangementTracks"></div><p class="muted small arrangement-help">Tap an active clip to remove it. Use M to mute a lane. Add bars from your current Beat maker pattern.</p></div>
       </section>
